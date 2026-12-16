@@ -26,28 +26,28 @@ Single local-first CLI that aggregates all bikes' rides, computes chain/tire-wea
 ## Quick Start
 
 ```bash
-pip install -r requirements.txt   # includes pytest, click (or just run python main.py)
-python -m bike_maintenance.log --help
+# Run from repo root; src/ layout needs PYTHONPATH
+PYTHONPATH=src python3 -m bike_maintenance.cli --help
 ```
 
 ### Commute / Ride entry
 
 ```bash
-python -m bike_maintenance.log add-bike "Road"
-python -m bike_maintenance.log ride 2026-01-15 Road 12.5 250 350
+PYTHONPATH=src python3 -m bike_maintenance.cli add-bike "Road"
+PYTHONPATH=src python3 -m bike_maintenance.cli ride 2026-01-15 Road 12.5 250 350
 ```
 
 - `add-bike <name>` registers a bike name (e.g., "Road", "Gravel").
 - `ride <date> <name> <distance_mi> [chain_at_mi] [tire_at_mi]`
   - `distance_mi`: total miles for the ride.
-  - `chain_at_mi`: miles since last chain change (optional).
-  - `tire_at_mi`: miles since last full tire rotation (optional).
+  - `chain_at_mi`: absolute chain wear after this ride (optional).
+  - `tire_at_mi`: absolute tire wear after this ride (optional).
 - `service <name> "<text>"` appends a service-note line (e.g., "Chain replaced, new lube").
 
 ### Check maintenance
 
 ```bash
-python -m bike_maintenance.log maintenance check Road Gravel
+PYTHONPATH=src python3 -m bike_maintenance.cli maintenance-check Road
 ```
 
 Shows which bikes have a due task within the next interval.
@@ -55,7 +55,7 @@ Shows which bikes have a due task within the next interval.
 ### Cost estimate
 
 ```bash
-python -m bike_maintenance.log cost per-mile Road
+PYTHONPATH=src python3 -m bike_maintenance.cli cost-per-mile Road
 ```
 
 Prints estimated part cost per mile (chain, tires, pads).
@@ -63,59 +63,47 @@ Prints estimated part cost per mile (chain, tires, pads).
 ### Export
 
 ```bash
-python -m bike_maintenance.log export-csv out.csv
-python -m bike_maintenance.log export-markdown out.md
+PYTHONPATH=src python3 -m bike_maintenance.cli export-csv out.csv
+PYTHONPATH=src python3 -m bike_maintenance.cli export-markdown out.md
 ```
 
 ### Summarize service notes (local Ollama, default endpoint)
 
 ```bash
-python -m bike_maintenance.log summarize "Chain snapped after 2,500 mi"
+PYTHONPATH=src python3 -m bike_maintenance.cli summarize "Chain snapped after 2,500 mi"
 ```
 
 Posts text to the configured Ollama-compatible endpoint (default: `http://localhost:11434/v1/messages`). No API keys needed; works offline when Ollama is running locally.
 
 ## Configuration
 
-Edit `config.yaml` (defaults below) before first run:
-
-```yaml
-intervals:
-  chain_mi: 1500
-  tires_mi: 2000
-  pad_mi: 3000
-costs_per_mile:
-  chain_set: 25
-  tire_replacement: 40
-  pad_replacement: 60
-notes_endpoint: http://localhost:11434/v1/messages
-```
+No config file needed; intervals and costs have sensible defaults. Override via CLI flags (e.g., `--chain-mi 1500`) or environment variable `BIKE_LOG_FILE` to change the JSON data file location.
 
 ## Usage Section (copy-paste commands)
 
 ```bash
 # Register bikes
-python -m bike_maintenance.log add-bike "Road"
-python -m bike_maintenance.log add-bike "Gravel"
+PYTHONPATH=src python3 -m bike_maintenance.cli add-bike "Road"
+PYTHONPATH=src python3 -m bike_maintenance.cli add-bike "Gravel"
 
 # Record a ride
-python -m bike_maintenance.log ride 2026-06-02 Road 18.4 1200 1800
+PYTHONPATH=src python3 -m bike_maintenance.cli ride 2026-06-02 Road 18.4 1200 1800
 
 # Add a service note
-python -m bike_maintenance.log service "Road" "Chain replaced, new lube, 1500 mi"
+PYTHONPATH=src python3 -m bike_maintenance.cli service "Road" "Chain replaced, new lube, 1500 mi"
 
 # Flag upcoming maintenance
-python -m bike_maintenance.log maintenance check Road
+PYTHONPATH=src python3 -m bike_maintenance.cli maintenance-check Road
 
 # Estimate cost per mile
-python -m bike_maintenance.log cost per-mile Road
+PYTHONPATH=src python3 -m bike_maintenance.cli cost-per-mile Road
 
 # Export
-python -m bike_maintenance.log export-csv rides.csv
-python -m bike_maintenance.log export-markdown report.md
+PYTHONPATH=src python3 -m bike_maintenance.cli export-csv rides.csv
+PYTHONPATH=src python3 -m bike_maintenance.cli export-markdown report.md
 
 # Local Ollama summary of service notes
-python -m bike_maintenance.log summarize "Chain snapped after 2,500 mi"
+PYTHONPATH=src python3 -m bike_maintenance.cli summarize "Chain snapped after 2,500 mi"
 ```
 
 ## Education
